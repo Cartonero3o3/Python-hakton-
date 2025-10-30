@@ -33,35 +33,33 @@ fuente = pygame.font.SysFont("Arial", 26)
 fuente_grande = pygame.font.SysFont("Arial", 44, bold=True)
 
 # Música (intenta descargar; si falla, continúa)
+# Música local
 try:
-    url = "https://files.catbox.moe/nv7sw9.mp3"
-    data = urllib.request.urlopen(url, timeout=6).read()
-    with open("temp_music.mp3", "wb") as f:
-        f.write(data)
-    pygame.mixer.music.load("temp_music.mp3")
+    pygame.mixer.music.load("musica.mp3")
     pygame.mixer.music.set_volume(0.4)
-    pygame.mixer.music.play(-1)
+    pygame.mixer.music.play(-1)  # -1 = repetir indefinidamente
 except Exception as e:
-    # no crítico
     print("No se pudo cargar la música:", e)
 
+
 # Función auxiliar para cargar imágenes desde URL (si falla, genera superficie)
-def cargar_imagen(url, tamaño, color_fallback):
-    try:
-        with urllib.request.urlopen(url, timeout=6) as respuesta:
-            imagen_bytes = respuesta.read()
-        img = pygame.image.load(io.BytesIO(imagen_bytes)).convert_alpha()
-        return pygame.transform.smoothscale(img, tamaño)
-    except Exception:
-        s = pygame.Surface(tamaño, pygame.SRCALPHA)
-        s.fill(color_fallback)
-        return s
+def cargar_imagen_local(ruta, tamaño, color_fallback):
+    if os.path.exists(ruta):
+        try:
+            img = pygame.image.load(ruta).convert_alpha()
+            return pygame.transform.smoothscale(img, tamaño)
+        except Exception as e:
+            print(f"No se pudo cargar {ruta}: {e}")
+    # Si falla, crear superficie de color
+    s = pygame.Surface(tamaño, pygame.SRCALPHA)
+    s.fill(color_fallback)
+    return s
 
 # Imágenes (intento de URLs; si falla, se usan superficies)
-player_img = cargar_imagen("https://i.imgur.com/kH7EETf.png", (48, 48), (80, 160, 255))
-good_img   = cargar_imagen("https://i.imgur.com/xQfj07U.png", (40, 40), (0, 200, 100))  # ventana/detector
-bad_img    = cargar_imagen("https://i.imgur.com/1mYOxYF.png", (40, 40), (200, 60, 60))   # humo/lata
-deadly_img = cargar_imagen("https://i.imgur.com/2QvYbLr.png", (46, 46), (120, 20, 20))    # objeto letal
+player_img = cargar_imagen_local("personaje.webp", (48, 48), (80, 160, 255))
+good_img   = cargar_imagen_local("oxigeno.png", (40, 40), (0, 200, 100))
+bad_img    = cargar_imagen_local("envenamiento.webp", (40, 40), (200, 60, 60))
+deadly_img = cargar_imagen_local("ambulancia.webp", (46, 46), (120, 20, 20))
 
 # Jugador
 class Player(pygame.sprite.Sprite):
